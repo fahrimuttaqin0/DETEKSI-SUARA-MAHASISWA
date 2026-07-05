@@ -13,11 +13,20 @@ from fastapi.responses import HTMLResponse, FileResponse
 from openpyxl.styles import Font, Alignment, Border, Side, PatternFill
 from openpyxl.chart import PieChart, Reference
 from google import genai
+from dotenv import load_dotenv
+
+# Memuat variabel lingkungan dari file .env
+load_dotenv()
 
 # ==========================================
 # KONFIGURASI GEMINI API
 # ==========================================
-GEMINI_API_KEY = "AQ.Ab8RN6L5ip2Oi2yghJ2L77rzwba7EYUbfEqDH2YwqLgZ4UnmlQ"
+# Mengambil API key dari file .env
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
+
+if not GEMINI_API_KEY:
+    raise ValueError("GEMINI_API_KEY tidak ditemukan! Pastikan file .env sudah dibuat dan terisi.")
+
 client = genai.Client(api_key=GEMINI_API_KEY)
 
 from core.ai_engine import AudioAIEngine
