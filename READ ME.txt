@@ -1,0 +1,20 @@
+===================================================
+PANDUAN INSTALASI WEB TUGAS AKHIR (ENVIRONMENT AI)
+===================================================
+
+Ikuti langkah ini secara berurutan agar tidak terjadi error bentrok C++ / DLL di Windows:
+
+1. Buat environment baru di Anaconda dengan nama py311:
+   conda create -n py311 python=3.11 -y
+
+2. Aktifkan environment tersebut:
+   conda activate py311
+
+3. INSTAL PYTORCH DENGAN CONDA (WAJIB! Jangan pakai pip):
+   conda install pytorch==2.2.2 torchvision==0.17.2 torchaudio==2.2.2 cpuonly -c pytorch -y
+
+4. Instal sisa library pendukung dari file requirements:
+   pip install -r requirements.txt
+
+5. Jalankan Server Web:
+   uvicorn main:app --host localhost --port 8000

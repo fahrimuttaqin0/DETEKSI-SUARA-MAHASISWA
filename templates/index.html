@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <script>
+      if (localStorage.getItem("isLoggedIn") !== "true") {
+        window.location.href = "/login";
+      }
+    </script>
+
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Student Voice Detection - Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@600;700;800&family=Inter:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              primary: "#3525cd",
+              "surface-container-low": "#f2f4f6",
+              error: "#ba1a1a",
+              "surface-container-lowest": "#ffffff",
+            },
+            fontFamily: { body: ["Inter"], headline: ["Hanken Grotesk"] },
+          },
+        },
+      };
+    </script>
+    <style>
+      body {
+        background-color: #f8fafc;
+      }
+      .glass-panel {
+        background: rgba(255, 255, 255, 0.8);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+      }
+      .data-card {
+        background-color: #ffffff;
+        box-shadow: 0px 4px 20px rgba(0, 0, 0, 0.04);
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+      }
+
+      .pulse-ring {
+        animation: pulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+      }
+      @keyframes pulse {
+        0% {
+          box-shadow: 0 0 0 0 rgba(186, 26, 26, 0.7);
+        }
+        70% {
+          box-shadow: 0 0 0 15px rgba(186, 26, 26, 0);
+        }
+        100% {
+          box-shadow: 0 0 0 0 rgba(186, 26, 26, 0);
+        }
+      }
+
+      /* Efek Glow pada Chart */
+      #liveEmotionChart {
+        filter: drop-shadow(0px 0px 12px rgba(0, 0, 0, 0.1));
+      }
+
+      /* Animasi Flash Menyala untuk Badge Emosi */
+      .flash-positif {
+        animation: pulse-green 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+      }
+      .flash-negatif {
+        animation: pulse-red 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+      }
+
+      @keyframes pulse-green {
+        0% {
+          box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.6);
+        }
+        70% {
+          box-shadow: 0 0 0 10px rgba(34, 197, 94, 0);
+        }
+        100% {
+          box-shadow: 0 0 0 0 rgba(34, 197, 94, 0);
+        }
+      }
+      @keyframes pulse-red {
+        0% {
+          box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.6);
+        }
+        70% {
+          box-shadow: 0 0 0 10px rgba(239, 68, 68, 0);
+        }
+        100% {
+          box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
+        }
+      }
+
+      ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 4px;
+      }
+    </style>
+  </head>
+  <body
+    class="font-body text-gray-800 bg-gray-50 min-h-screen flex flex-col pt-[72px]"
+  >
+    <nav
+      class="fixed top-0 w-full z-50 bg-white/80 backdrop-blur-md border-b border-gray-200 shadow-sm hidden md:block"
+    >
+      <div
+        class="flex justify-between items-center px-8 py-4 max-w-[1600px] mx-auto"
+      >
+        <div
+          class="font-headline text-xl font-bold text-primary flex items-center gap-2"
+        >
+          <span class="material-symbols-outlined">mic</span> Student Voice
+          Detection
+        </div>
+        <div class="flex items-center gap-6">
+          <a
+            class="text-primary font-bold border-b-2 border-primary pb-1"
+            href="/"
+            >Live Dashboard</a
+          >
+        </div>
+        <div class="flex items-center gap-4">
+          <a
+            href="#"
+            onclick="
+              localStorage.removeItem('isLoggedIn');
+              window.location.href = '/login';
+            "
+            class="flex items-center gap-2 text-sm font-semibold text-gray-600 hover:text-red-600 transition-colors cursor-pointer"
+          >
+            <span class="material-symbols-outlined">logout</span> Logout
+          </a>
+        </div>
+      </div>
+    </nav>
+
+    <main
+      class="flex-1 w-full max-w-[1600px] mx-auto px-4 md:px-8 py-8 flex flex-col gap-6"
+    >
+      <section
+        class="bg-white rounded-xl shadow-sm p-5 flex flex-col md:flex-row justify-between items-center gap-4 border border-gray-200"
+      >
+        <div class="flex items-center gap-3 w-full md:w-auto">
+          <span class="material-symbols-outlined text-gray-500">computer</span>
+          <select
+            id="kelasSelect"
+            class="bg-gray-50 border border-gray-300 text-gray-800 text-sm font-semibold rounded-lg focus:ring-primary focus:border-primary block w-full p-2.5 outline-none"
+          >
+            <option value="Kelas RPA G1">Kelas RPA G1</option>
+            <option value="Kelas RPA G2">Kelas RPA G2</option>
+            <option value="Kelas OPTICOM">Kelas OPTICOM</option>
+            <option value="Kelas Antena">Kelas Antena</option>
+          </select>
+        </div>
+        <div class="flex items-center gap-3 w-full md:w-auto justify-end">
+          <button
+            id="resetBtn"
+            class="flex items-center gap-2 bg-red-50 text-red-600 px-4 py-2.5 rounded-lg border border-red-200 hover:bg-red-100 transition-colors"
+          >
+            <span class="material-symbols-outlined text-sm">delete</span>
+            <span class="text-sm font-bold">Reset Sesi</span>
+          </button>
+          <button
+            id="downloadBtn"
+            class="flex items-center gap-2 bg-gray-50 text-gray-700 px-4 py-2.5 rounded-lg border border-gray-300 hover:bg-gray-100 transition-colors"
+          >
+            <span class="material-symbols-outlined text-sm">download</span>
+            <span class="text-sm font-bold">Unduh Excel</span>
+          </button>
+          <button
+            id="micButton"
+            class="flex items-center gap-2 bg-primary text-white px-6 py-2.5 rounded-lg shadow-md hover:bg-blue-800 transition-colors"
+          >
+            <span class="material-symbols-outlined">mic</span>
+            <span class="text-sm font-bold" id="micText">Mulai Rekam</span>
+          </button>
+        </div>
+      </section>
+
+      <div class="text-center flex flex-col items-center justify-center gap-1">
+        <div
+          class="flex items-center gap-2 text-primary font-semibold"
+          id="statusText"
+        >
+          Sistem Standby. Tekan 'Enter' atau klik tombol untuk mulai merekam.
+        </div>
+        <div class="flex items-center gap-1 text-gray-500 text-xs mt-1">
+          <span class="material-symbols-outlined text-sm text-green-500"
+            >lightbulb</span
+          >
+          <span
+            >Hotkey: Tekan tombol <strong>Enter</strong> di keyboard Anda untuk
+            merekam dengan cepat.</span
+          >
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-8 data-card overflow-hidden">
+          <div class="overflow-x-auto max-h-[500px]">
+            <table class="w-full text-left border-collapse">
+              <thead
+                class="bg-gray-50 border-b border-gray-200 sticky top-0 z-10"
+              >
+                <tr
+                  class="text-xs font-bold text-gray-500 uppercase tracking-wider"
+                >
+                  <th class="p-4 w-1/4">IDENTITAS MAHASISWA</th>
+                  <th class="p-4 w-1/2">TRANSKRIPSI TEKS</th>
+                  <th class="p-4 text-center">EMOSI</th>
+                  <th class="p-4 text-right">LATENSI</th>
+                </tr>
+              </thead>
+              <tbody
+                id="tableBody"
+                class="divide-y divide-gray-100 text-sm"
+              ></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="lg:col-span-4 flex flex-col gap-6">
+          <div class="data-card p-6">
+            <h3
+              class="text-lg font-headline font-bold flex items-center gap-2 mb-4 text-gray-800"
+            >
+              <span class="material-symbols-outlined text-yellow-500"
+                >emoji_events</span
+              >
+              Interaksi Mahasiswa
+            </h3>
+            
+            <ul
+              id="leaderboardList"
+              class="flex flex-col divide-y divide-gray-100 text-sm overflow-y-auto max-h-[220px] pr-2"
+            >
+              <li class="py-3 text-gray-400 italic text-center">
+                Belum ada interaksi kelas.
+              </li>
+            </ul>
+          </div>
+
+          <div class="data-card p-6 flex flex-col items-center justify-center">
+            <h3
+              class="text-xs font-bold text-gray-500 mb-4 self-start uppercase tracking-wider"
+            >
+              DISTRIBUSI EMOSI KELAS
+            </h3>
+            <div class="w-full h-48 relative">
+              <canvas id="liveEmotionChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <section
+        class="bg-slate-900 text-white rounded-xl shadow-lg p-6 md:p-8 mt-2 border border-slate-800"
+      >
+        <div
+          class="flex justify-between items-center mb-6 border-b border-slate-700 pb-4"
+        >
+          <h2
+            class="text-xl font-headline font-bold flex items-center gap-2 text-blue-400"
+          >
+            <span class="material-symbols-outlined">auto_awesome</span> Evaluasi
+            Pedagogi
+          </h2>
+          <button
+            id="generateResumeBtn"
+            class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-bold hover:bg-blue-500 transition-colors shadow-md"
+          >
+            Generate Resume
+          </button>
+        </div>
+        <div
+          id="geminiOutput"
+          class="space-y-6 text-sm text-slate-300 leading-relaxed"
+        >
+          Tekan tombol "Generate Resume" setelah kelas selesai. Sistem akan
+          merangkum kesenjangan pemahaman dan memberikan saran strategi mengajar
+          berbasis AI.
+        </div>
+      </section>
+    </main>
+
+    <script>
+      let mediaRecorder;
+      let audioChunks = [];
+      let isRecording = false;
+
+      let emosiDatabase = { Negatif: 0, Positif: 0, Netral: 0 };
+      let studentActivity = {};
+
+      const ctx = document.getElementById("liveEmotionChart").getContext("2d");
+      const liveChart = new Chart(ctx, {
+        type: "doughnut",
+        data: {
+          labels: Object.keys(emosiDatabase),
+          datasets: [
+            {
+              data: Object.values(emosiDatabase),
+              backgroundColor: ["#ef4444", "#22c55e", "#94a3b8"], // Merah (Negatif), Hijau (Positif), Abu (Netral)
+              borderWidth: 2,
+              borderColor: "#ffffff",
+              hoverOffset: 5,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: "75%",
+          plugins: {
+            legend: {
+              position: "right",
+              labels: {
+                color: "#64748b",
+                font: { family: "Inter", weight: "bold" },
+                useBorderRadius: true,
+                borderRadius: 6,
+                boxWidth: 36,
+                boxHeight: 14,
+                padding: 15,
+              },
+            },
+          },
+        },
+      });
+
+      function resetUI() {
+        document.getElementById("tableBody").innerHTML =
+          `<tr id="emptyRow"><td colspan="4" class="p-8 text-center text-gray-400 italic">Belum ada rekaman suara di sesi ini.</td></tr>`;
+
+        document.getElementById("geminiOutput").innerHTML =
+          'Tekan tombol "Generate Resume" setelah kelas selesai. Sistem akan merangkum kesenjangan pemahaman dan memberikan saran strategi mengajar berbasis AI.';
+
+        Object.keys(emosiDatabase).forEach((k) => (emosiDatabase[k] = 0));
+        liveChart.data.datasets[0].data = Object.values(emosiDatabase);
+        liveChart.update();
+
+        studentActivity = {};
+        updateLeaderboardUI();
+      }
+
+      resetUI();
+
+      document.getElementById("kelasSelect").addEventListener("change", () => {
+        resetUI();
+        document.getElementById("statusText").innerHTML =
+          "Sistem Standby. Tekan 'Enter' atau klik tombol untuk mulai merekam.";
+      });
+
+      document
+        .getElementById("resetBtn")
+        .addEventListener("click", async () => {
+          const kelas = document.getElementById("kelasSelect").value;
+          if (confirm(`Hapus seluruh rekaman interaksi ${kelas}?`)) {
+            try {
+              document.getElementById("statusText").innerText =
+                "⏳ Sedang mereset sesi...";
+              const res = await fetch(`/api/reset/${kelas}`, {
+                method: "DELETE",
+              });
+              const data = await res.json();
+              
+              if (res.ok) {
+                resetUI();
+                document.getElementById("statusText").innerHTML =
+                  `✅ <span class='text-green-600'>${data.message}</span>`;
+              } else {
+                throw new Error(data.detail || "Terjadi kesalahan sistem.");
+              }
+            } catch (e) {
+              document.getElementById("statusText").innerHTML =
+                `❌ <span class='text-red-600 font-bold'>Gagal reset: ${e.message}</span>`;
+            } finally {
+              setTimeout(() => {
+                document.getElementById("statusText").innerHTML =
+                  "Sistem Standby. Tekan 'Enter' atau klik tombol untuk mulai merekam.";
+              }, 3000);
+            }
+          }
+        });
+
+      document.getElementById("downloadBtn").addEventListener("click", async () => {
+        const kelas = document.getElementById("kelasSelect").value;
+        document.getElementById("statusText").innerHTML = "⏳ Menyiapkan file Excel...";
+        
+        try {
+            const res = await fetch(`/api/download/${kelas}`);
+            if (res.ok) {
+                window.location.href = `/api/download/${kelas}`;
+                document.getElementById("statusText").innerHTML = "✅ <span class='text-green-600'>Unduhan dimulai.</span>";
+            } else {
+                const data = await res.json();
+                throw new Error(data.detail);
+            }
+        } catch (e) {
+            document.getElementById("statusText").innerHTML = `❌ <span class='text-red-600 font-bold'>${e.message}</span>`; 
+        } finally {
+            setTimeout(() => { 
+                document.getElementById("statusText").innerHTML = "Sistem Standby. Tekan 'Enter' atau klik tombol untuk mulai merekam."; 
+            }, 4000);
+        }
+      });
+
+      document
+        .getElementById("generateResumeBtn")
+        .addEventListener("click", async function () {
+          const out = document.getElementById("geminiOutput");
+          const btn = this; 
+
+          btn.disabled = true;
+          btn.classList.add("opacity-50", "cursor-not-allowed");
+          out.innerHTML =
+            "<i>⏳ Gemini AI sedang membaca transkrip kelas dan menyusun strategi evaluasi...</i>";
+
+          try {
+            const res = await fetch(
+              `/api/evaluate/${document.getElementById("kelasSelect").value}`,
+            );
+            const data = await res.json();
+            if (!res.ok)
+              throw new Error(data.detail || "Gagal menghubungi Gemini.");
+            out.innerHTML = data.resume;
+          } catch (e) {
+            out.innerHTML = `<span class="text-red-400">❌ Error API: ${e.message}</span>`;
+          } finally {
+            btn.disabled = false;
+            btn.classList.remove("opacity-50", "cursor-not-allowed");
+          }
+        });
+
+      navigator.mediaDevices
+        .getUserMedia({ audio: true })
+        .then((stream) => {
+          mediaRecorder = new MediaRecorder(stream);
+          mediaRecorder.ondataavailable = (e) => {
+            if (e.data.size > 0) audioChunks.push(e.data);
+          };
+          mediaRecorder.onstop = () => {
+            kirimKeAPI(new Blob(audioChunks, { type: "audio/webm" }));
+            audioChunks = [];
+          };
+        })
+        .catch((err) => {
+          document.getElementById("statusText").innerHTML =
+            `❌ <span class='text-red-600 font-bold'>Izin Mikrofon Ditolak!</span> Harap izinkan mikrofon di pengaturan browser Anda.`;
+        });
+
+      const micBtn = document.getElementById("micButton");
+      const micTxt = document.getElementById("micText");
+      const statusText = document.getElementById("statusText");
+
+      const toggleRecording = (e) => {
+        if (e) e.preventDefault();
+        if (!mediaRecorder) return;
+
+        if (!isRecording && mediaRecorder.state === "inactive") {
+          mediaRecorder.start();
+          isRecording = true;
+          micBtn.classList.replace("bg-primary", "bg-error");
+          micBtn.classList.replace("hover:bg-blue-800", "hover:bg-red-700");
+          micBtn.classList.add("pulse-ring");
+          micTxt.innerText = "Berhenti Rekam";
+          statusText.innerHTML =
+            "<span class='text-red-600 font-bold'>🎙️ Merekam... Bicaralah sekarang.</span> (Tekan Enter lagi untuk stop)";
+        } else if (isRecording && mediaRecorder.state === "recording") {
+          mediaRecorder.stop();
+          isRecording = false;
+          micBtn.classList.replace("bg-error", "bg-primary");
+          micBtn.classList.replace("hover:bg-red-700", "hover:bg-blue-800");
+          micBtn.classList.remove("pulse-ring");
+          micTxt.innerText = "Mulai Rekam";
+        }
+      };
+
+      micBtn.addEventListener("click", toggleRecording);
+      document.addEventListener("keydown", (e) => {
+        if (
+          e.key === "Enter" &&
+          document.activeElement.tagName !== "SELECT" &&
+          document.activeElement.tagName !== "BUTTON"
+        ) {
+          e.preventDefault();
+          toggleRecording();
+        }
+      });
+
+      async function kirimKeAPI(blob) {
+        const fd = new FormData();
+        fd.append("kelas", document.getElementById("kelasSelect").value);
+        fd.append("audio", blob, "rec.webm");
+        statusText.innerHTML =
+          "<span class='inline-block animate-spin'>⏳</span> Menganalisa Suara...";
+        try {
+          const res = await fetch("/api/predict", { method: "POST", body: fd });
+          const data = await res.json();
+          if (data.status === "ignored") {
+            statusText.innerHTML = `⚠️ <span class='text-red-600'>Suara Terlalu Singkat / Noise.</span>`;
+            setTimeout(() => {
+              document.getElementById("statusText").innerHTML =
+                "Sistem Standby. Tekan 'Enter' atau klik tombol untuk mulai merekam.";
+            }, 3000);
+          } else {
+            statusText.innerText = `Analisis Berhasil dalam ${data.compute_time_seconds}s.`;
+            if (emosiDatabase.hasOwnProperty(data.emotion)) {
+              emosiDatabase[data.emotion]++;
+              liveChart.data.datasets[0].data = Object.values(emosiDatabase);
+              liveChart.update();
+            }
+            if (data.speaker && !data.speaker.includes("Tidak dikenal")) {
+              studentActivity[data.speaker] =
+                (studentActivity[data.speaker] || 0) + 1;
+              updateLeaderboardUI();
+            }
+            tambahkanKeTabel(data);
+            setTimeout(() => {
+              document.getElementById("statusText").innerHTML =
+                "Sistem Standby. Tekan 'Enter' atau klik tombol untuk mulai merekam.";
+            }, 4000);
+          }
+        } catch (err) {
+          statusText.innerHTML = `❌ <span class='text-red-600'>Server tidak merespons.</span>`;
+          setTimeout(() => {
+            document.getElementById("statusText").innerHTML =
+              "Sistem Standby. Tekan 'Enter' atau klik tombol untuk mulai merekam.";
+          }, 3000);
+        }
+      }
+
+      function updateLeaderboardUI() {
+        const ul = document.getElementById("leaderboardList");
+        
+        // PERBAIKAN: Menghapus batasan slice agar menampilkan seluruh data secara dinamis
+        const sorted = Object.entries(studentActivity)
+          .sort((a, b) => b[1] - a[1]);
+
+        if (sorted.length === 0) {
+          ul.innerHTML =
+            '<li class="py-3 text-gray-400 italic text-center">Belum ada interaksi kelas.</li>';
+          return;
+        }
+
+        ul.innerHTML = sorted
+          .map(
+            (s) =>
+              `<li class="py-3 flex justify-between items-center font-bold text-gray-700 border-b border-gray-100 last:border-0"><span>${s[0]}</span> <span class="bg-blue-100 text-blue-700 px-2 py-0.5 rounded text-xs">${s[1]}x</span></li>`,
+          )
+          .join("");
+      }
+
+      function tambahkanKeTabel(data) {
+        const emptyRow = document.getElementById("emptyRow");
+        if (emptyRow) emptyRow.remove();
+
+        let eClass = "bg-gray-100 text-gray-600";
+        const em = String(data.emotion).toLowerCase();
+
+        if (em.includes("negatif")) {
+          eClass =
+            "bg-red-100 text-red-700 flash-negatif border border-red-200 shadow-sm";
+        } else if (em.includes("positif")) {
+          eClass =
+            "bg-green-100 text-green-700 flash-positif border border-green-200 shadow-sm";
+        }
+
+        const tr = document.createElement("tr");
+        tr.className = "hover:bg-gray-50 transition-colors";
+        tr.innerHTML = `
+            <td class="p-4 align-top">
+                <div class="font-bold text-gray-800 mb-1">${data.speaker}</div>
+                <div class="text-gray-400 text-[11px]">Akurasi: ${data.similarity_percent}%</div>
+            </td>
+            <td class="p-4 align-top text-gray-700 pr-8 italic">"${data.text}"</td>
+            <td class="p-4 align-top text-center">
+                <span class="inline-block px-4 py-1.5 rounded-full ${eClass} font-bold text-[12px] uppercase">${data.emotion}</span>
+            </td>
+            <td class="p-4 align-top text-right">
+                <div class="font-mono text-primary font-bold">${data.compute_time_seconds}s</div>
+                <div class="text-gray-400 text-[11px] mt-1">Audio: ${data.audio_duration || "?"}s</div>
+            </td>`;
+        document
+          .getElementById("tableBody")
+          .insertAdjacentElement("afterbegin", tr);
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,159 @@
+<!doctype html>
+<html class="light" lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Create Account - Student Voice Detection</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@600;700;800&family=Inter:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        background-color: #f8fafc;
+      }
+      .glass-panel {
+        background: rgba(255, 255, 255, 0.7);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        box-shadow: 0 4px 30px rgba(0, 0, 0, 0.05);
+      }
+    </style>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              primary: "#3525cd",
+              "surface-container-lowest": "#ffffff",
+            },
+          },
+        },
+      };
+    </script>
+  </head>
+  <body
+    class="min-h-screen flex antialiased"
+    style="font-family: &quot;Inter&quot;"
+  >
+    <div
+      class="w-full lg:w-1/2 flex flex-col justify-center px-8 sm:px-16 lg:px-24 xl:px-32 relative z-10 bg-surface-container-lowest"
+    >
+      <div class="mb-12">
+        <div class="flex items-center gap-3 mb-4">
+          <div
+            class="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-white shadow-sm"
+          >
+            <span class="material-symbols-outlined">psychology</span>
+          </div>
+          <h1
+            class="text-2xl font-bold text-primary"
+            style="font-family: &quot;Hanken Grotesk&quot;"
+          >
+            Student Voice Detection
+          </h1>
+        </div>
+        <h2
+          class="text-3xl font-bold text-gray-900 mt-8 mb-2"
+          style="font-family: &quot;Hanken Grotesk&quot;"
+        >
+          Create an Account
+        </h2>
+        <p class="text-sm text-gray-500">
+          Enter your details to start analyzing classroom dynamics.
+        </p>
+      </div>
+      <form
+        class="space-y-6 max-w-md"
+        onsubmit="
+          event.preventDefault();
+          alert(
+            'Pendaftaran Berhasil! Silakan Login menggunakan kredensial Anda.',
+          );
+          window.location.href = '/login';
+        "
+      >
+        <div class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-gray-500 mb-2 uppercase"
+              >Full Name</label
+            >
+            <input
+              class="block w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary outline-none"
+              placeholder="M. Fahri"
+              required
+              type="text"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-500 mb-2 uppercase"
+              >Institution Email</label
+            >
+            <input
+              class="block w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary outline-none"
+              placeholder="admin@telkom.edu"
+              required
+              type="email"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-500 mb-2 uppercase"
+              >Password</label
+            >
+            <input
+              class="block w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary outline-none"
+              placeholder="••••••••"
+              required
+              type="password"
+            />
+          </div>
+        </div>
+        <button
+          class="w-full flex justify-center py-3 px-4 rounded-lg shadow-sm font-bold text-white bg-primary hover:bg-blue-800 transition-colors"
+          type="submit"
+        >
+          Create Account
+        </button>
+        <div class="text-center mt-6">
+          <p class="text-sm text-gray-500">
+            Already have an account?
+            <a class="font-medium text-primary hover:underline" href="/login"
+              >Sign in here</a
+            >
+          </p>
+        </div>
+      </form>
+    </div>
+    <div
+      class="hidden lg:flex lg:w-1/2 relative bg-[#f2f4f6] overflow-hidden items-center justify-center"
+    >
+      <div
+        class="absolute top-1/4 left-1/4 w-96 h-96 bg-primary opacity-10 rounded-full blur-3xl animate-pulse"
+      ></div>
+      <div class="relative z-10 max-w-lg p-12 glass-panel rounded-2xl mx-12">
+        <div
+          class="w-16 h-16 bg-white rounded-2xl flex items-center justify-center shadow-md mb-8"
+        >
+          <span class="material-symbols-outlined text-primary text-[32px]"
+            >analytics</span
+          >
+        </div>
+        <h3
+          class="text-3xl font-bold text-gray-900 mb-4"
+          style="font-family: &quot;Hanken Grotesk&quot;"
+        >
+          Join the future of classroom analytics.
+        </h3>
+        <p class="text-gray-600 mb-8">
+          Equip yourself with real-time AI insights to understand student
+          engagement, emotional responses, and pedagogical effectiveness.
+        </p>
+      </div>
+    </div>
+  </body>
+</html>
